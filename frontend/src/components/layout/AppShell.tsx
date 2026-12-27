@@ -28,6 +28,7 @@ const NAV_ITEMS = [
   { to: "/events", label: "Event Explorer", icon: Activity },
   { to: "/incidents", label: "Incidents", icon: AlertOctagon },
   { to: "/agents", label: "AI Agent Monitor", icon: Bot },
+  { to: "/copilot", label: "AI SOC Copilot", icon: ShieldCheck },
   { to: "/threat-intel", label: "Threat Intelligence", icon: Radio },
   { to: "/mitre", label: "MITRE ATT&CK", icon: Target },
   { to: "/knowledge", label: "Knowledge & RAG", icon: BookOpen },

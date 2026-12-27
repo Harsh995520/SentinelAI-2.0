@@ -386,6 +386,17 @@ export async function apiRequest<T>(
   return body as T;
 }
 
+export interface CopilotResponse {
+  question: string;
+  answer: string;
+  execution_mode: string;
+  fallback_reason?: string | null;
+  tool_trace: Array<{ tool: string; status: string; duration_ms: number; summary: string }>;
+  citations: Array<{ type: string; label: string; detail: string }>;
+  suggested_questions: string[];
+  duration_ms: number;
+}
+
 export const api = {
   // Auth
   login: (email: string, password: string) =>
@@ -428,6 +439,8 @@ export const api = {
     apiRequest<InvestigationSession[]>(`/incidents/${incidentId}/investigations`),
   listAgentExecutions: (limit = 100) => apiRequest<AgentExecution[]>(`/agents/executions?limit=${limit}`),
   listAgentSessions: (limit = 30) => apiRequest<InvestigationSession[]>(`/agents/sessions?limit=${limit}`),
+  askCopilot: (question: string, prefer_llm = true) =>
+    apiRequest<CopilotResponse>("/agents/copilot", { method: "POST", body: JSON.stringify({ question, prefer_llm }) }),
 
   // Knowledge / RAG
   listDocuments: (category?: string) =>

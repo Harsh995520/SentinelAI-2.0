@@ -1,7 +1,9 @@
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from pydantic import BaseModel, Field
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
+from app.agents.copilot import run_copilot_agent
 from app.agents.graph import run_incident_investigation
 from app.api.deps import get_current_user, require_roles
 from app.db.base import get_db
@@ -14,6 +16,34 @@ from app.schemas.investigation import (
 from app.services.audit import write_audit_log
 
 router = APIRouter(tags=["Investigations & Agents"])
+
+
+class CopilotRequest(BaseModel):
+    question: str = Field(..., min_length=2, max_length=1000)
+    prefer_llm: bool = Field(default=True)
+
+
+@router.post("/agents/copilot")
+def ask_copilot_agent(
+    payload: CopilotRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    result = run_copilot_agent(db=db, question=payload.question, prefer_llm=payload.prefer_llm)
+    write_audit_log(
+        db,
+        action="agents.copilot_query",
+        resource_type="copilot_agent",
+        user=user,
+        ip_address=request.client.host if request.client else None,
+        details={
+            "execution_mode": result["execution_mode"],
+            "tools": [t["tool"] for t in result["tool_trace"]],
+            "duration_ms": result["duration_ms"],
+        },
+    )
+    return result
 
 
 @router.post(

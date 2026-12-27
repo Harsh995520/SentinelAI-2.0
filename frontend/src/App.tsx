@@ -10,6 +10,7 @@ import { EventsPage } from "@/pages/EventsPage";
 import { IncidentsPage } from "@/pages/IncidentsPage";
 import { InvestigationPage } from "@/pages/InvestigationPage";
 import { AgentsPage } from "@/pages/AgentsPage";
+import { CopilotPage } from "@/pages/CopilotPage";
 import { ThreatIntelPage } from "@/pages/ThreatIntelPage";
 import { MitrePage } from "@/pages/MitrePage";
 import { KnowledgePage } from "@/pages/KnowledgePage";
@@ -57,6 +58,7 @@ export const AppRoutes: React.FC = () => {
         <Route path="incidents" element={<IncidentsPage />} />
         <Route path="incidents/:id" element={<InvestigationPage />} />
         <Route path="agents" element={<AgentsPage />} />
+        <Route path="copilot" element={<CopilotPage />} />
         <Route path="threat-intel" element={<ThreatIntelPage />} />
         <Route path="mitre" element={<MitrePage />} />
         <Route path="knowledge" element={<KnowledgePage />} />

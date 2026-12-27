@@ -117,3 +117,28 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md) for the full system architecture diagra
 - `backend/data/sample_events.csv` — Brute force, failed-then-success, reverse shell, and privilege escalation
 - `backend/data/sample_events.json` — Password spraying and certutil LOLBin download
 - `backend/data/playbooks/*.md` — 5 enterprise SOC playbooks pre-indexed into RAG on first startup
+
+
+## Deploy on Render
+
+A Render Blueprint is included at the repository root as `render.yaml`. It provisions:
+- A Python FastAPI API service.
+- A static React frontend configured to call the API service.
+- A PostgreSQL database.
+- CORS configuration for the deployed frontend.
+- A client-side route rewrite for React Router.
+
+### Deployment steps
+
+1. Sign in to [Render](https://dashboard.render.com/).
+2. Choose **New → Blueprint**.
+3. Connect this repository: `Harsh995520/SentinelAI-2.0`, branch `main`.
+4. Review the resources from `render.yaml` and choose **Deploy Blueprint**.
+5. During setup, enter unique strong values for `ADMIN_PASSWORD`, `ANALYST_PASSWORD`, and `VIEWER_PASSWORD`. The OpenRouter API key is optional; without one the application uses its labelled deterministic fallback mode.
+6. After deployment, open the static site URL. The API docs are available at the backend service URL plus `/docs`; health is at `/api/v1/health`.
+
+### Free-tier limitations
+
+Render's free web services spin down after 15 minutes without traffic. Free Render Postgres databases expire 30 days after creation and are deleted after an additional 14-day grace period if not upgraded. Free web-service filesystems are ephemeral, so uploaded knowledge files and local vector-store files are not durable across restarts/redeploys. Use a paid database and persistent storage (or external object storage) for ongoing use. Do not use the free configuration for production or sensitive data.
+
+Never commit `.env`, API keys, or real credentials. Add secrets in the Render Dashboard only.

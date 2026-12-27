@@ -58,7 +58,6 @@ services:
   - type: web
     name: sentinelai-2-web
     runtime: static
-    plan: free
     rootDir: frontend
     buildCommand: npm ci && npm run build
     staticPublishPath: dist

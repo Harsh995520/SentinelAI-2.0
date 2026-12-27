@@ -1,136 +1,233 @@
-# SentinelAI 2.0 — Enterprise AI-Powered Security Operations Center
+# SentinelAI 2.0
+### Agentic AI-powered Security Operations Center
 
-SentinelAI 2.0 is a full-stack, production-oriented AI-powered Security Operations Center (SOC) platform combining deterministic threat detection, a real 7-agent **LangGraph** investigation workflow, grounded **RAG** playbook retrieval, **MITRE ATT&CK** validation, human-in-the-loop response approvals, audit trails, and a modern dark-mode React dashboard.
+SentinelAI 2.0 is a full-stack cybersecurity platform that combines deterministic threat detection with a multi-agent investigation workflow. It helps security analysts ingest event data, identify suspicious activity, investigate incidents, retrieve relevant playbooks, map findings to MITRE ATT&CK, and review recommended response actions.
 
-## Core Capabilities
+The application includes a React dashboard, a FastAPI backend, a LangGraph-based agent workflow, a RAG knowledge base, and human approval controls for proposed responses.
 
-- **Event Ingestion**: CSV, JSON, and REST API ingestion with schema validation, deduplication, and automatic threat detection.
-- **Deterministic Threat Detection Engine (8 Real Rules)**:
-  - `RULE-BF-001` — Brute-Force Login Attempts
-  - `RULE-PS-002` — Password Spraying
-  - `RULE-FS-003` — Failed Login Followed by Successful Login
-  - `RULE-IP-004` — Suspicious IP Activity
-  - `RULE-PE-005` — Privilege Escalation Indicators
-  - `RULE-UA-006` — Unusual Access Patterns (off-hours sensitive access & rapid geo switches)
-  - `RULE-AF-007` — Repeated Authentication Failures (distributed targeting of one account)
-  - `RULE-SP-008` — Suspicious Process Execution (encoded PowerShell, LSASS/credential dumping, reverse shells, LOLBins)
-- **7-Agent LangGraph Workflow**:
-  1. Detection Agent
-  2. Investigation Agent (separates observed facts from hypotheses)
-  3. Threat Intelligence Agent (catalog-validated MITRE ATT&CK — never invents IDs)
-  4. RAG Knowledge Agent (grounded playbook citations)
-  5. Risk Assessment Agent (transparent 0–100 score breakdown)
-  6. Response Recommendation Agent (human approval mandatory — zero autonomous destructive actions)
-  7. Reporting Agent (evidence-based executive report)
-- **Grounded RAG Knowledge Base**: Upload `.txt`, `.md`, or `.pdf` documents, section-aware chunking, semantic retrieval with source citations. Lightweight `tfidf_local` cosine retrieval runs out of the box on 8 GB RAM laptops; optional `sentence-transformers` + `faiss-cpu` supported via `backend/requirements-optional.txt`.
-- **LLM Provider Abstraction**: OpenAI-compatible hosted LLM integration defaulting to **OpenRouter**. Handles missing keys, timeouts, retries, and HTTP 401/402/403/404/429/500 cleanly without leaking secrets. Falls back explicitly to clearly labelled deterministic synthesis when unconfigured or unavailable.
-- **Enterprise Security**: JWT auth, bcrypt password hashing, RBAC (`admin`, `analyst`, `viewer`), rate limiting, audit logging, input validation, and structured JSON logging with secret redaction.
-- **Real-time Updates**: FastAPI WebSockets stream ingestion, detection, investigation, and approval events to the UI.
+> **Project status:** Portfolio and demonstration project. It is not a certified production security product. Validate findings with a security analyst and do not connect it to live response systems without a separate security review.
 
 ---
 
-## Quick Start (Windows PowerShell)
+## What it does
 
-### 1. Automated setup
+- **Ingest security events** from CSV, JSON, and REST API requests.
+- **Detect suspicious behavior** with explainable, configurable rules.
+- **Correlate events into incidents** with severity and risk scoring.
+- **Investigate incidents** through seven specialist LangGraph agents.
+- **Retrieve security knowledge** from uploaded playbooks using RAG.
+- **Map findings to MITRE ATT&CK** using a local technique catalog.
+- **Recommend response actions** and require an analyst decision before approval.
+- **Track activity** through agent execution traces, audit logs, and live dashboard updates.
+- **Ask the SOC Copilot** questions about incidents, events, playbooks, MITRE techniques, and SOC metrics.
+
+## Agentic AI workflow
+
+The investigation workflow is orchestrated with LangGraph and shared state. Its seven specialist nodes are:
+
+| Agent | Responsibility |
+|---|---|
+| Detection Agent | Reviews correlated telemetry and summarizes suspicious patterns. |
+| Investigation Agent | Builds an event timeline and separates observed evidence from hypotheses. |
+| Threat Intelligence Agent | Validates relevant MITRE ATT&CK technique mappings. |
+| RAG Knowledge Agent | Retrieves supporting passages from the security knowledge base. |
+| Risk Assessment Agent | Calculates a risk score and explains the assessment. |
+| Response Recommendation Agent | Proposes response options for analyst review. |
+| Reporting Agent | Produces an evidence-grounded investigation report. |
+
+The investigation graph currently runs these specialist nodes in a defined sequence. The SOC Copilot separately routes analyst questions to relevant data tools and combines the retrieved results into a response. LLM use is optional: when a model is not configured or unavailable, the platform labels and records deterministic fallback behavior rather than presenting it as an AI-generated result.
+
+## Detection coverage
+
+The deterministic detection engine includes rules for:
+
+- Brute-force login attempts
+- Password spraying
+- Failed login followed by successful login
+- Suspicious IP activity
+- Privilege escalation indicators
+- Unusual access patterns
+- Repeated authentication failures across accounts
+- Suspicious process execution patterns
+
+Detection is based on the telemetry fields and rule logic implemented in the repository. It should not be treated as a replacement for a commercial SIEM, EDR, or threat intelligence service.
+
+## Key features
+
+### Incident investigation
+Review incident severity, risk score, evidence, affected entities, detection explanation, MITRE mappings, agent execution results, and the final report.
+
+### RAG knowledge base
+Upload TXT, Markdown, and PDF security documents. The backend chunks content, retrieves relevant passages, and returns source references with search results. The lightweight local retrieval option is suitable for development on modest hardware.
+
+### SOC Copilot
+Ask natural-language questions about the SOC workspace. The Copilot can select from implemented tools for incident search, event search, playbook retrieval, MITRE lookup, and overview analytics.
+
+### Human-approved response
+The response agent proposes actions; the platform records analyst decisions. It does not autonomously execute destructive containment or remediation actions.
+
+### Security and traceability
+The backend includes user authentication, role-based access controls, password hashing, request rate limiting, audit logging, and agent execution records. Review and rotate all credentials and secrets before any public deployment.
+
+---
+
+## Technology stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React, TypeScript, Vite, Tailwind CSS, Recharts |
+| Backend | Python, FastAPI, Pydantic, SQLAlchemy |
+| Agent orchestration | LangGraph |
+| AI integration | Configurable OpenAI-compatible hosted model API |
+| Retrieval | RAG, local TF-IDF retrieval; optional vector embeddings |
+| Database | SQLite for local development; PostgreSQL for hosted deployment |
+| Realtime | WebSockets |
+| Testing | Pytest, Vitest, React Testing Library |
+| Hosting configuration | Render Blueprint |
+
+---
+
+## Live deployment
+
+A Render Blueprint is included at the repository root in `render.yaml`. It describes the API service, frontend, PostgreSQL database, frontend API URL, and CORS origin.
+
+### Deploy your own instance
+
+1. Sign in to [Render](https://dashboard.render.com/).
+2. Select **New → Blueprint**.
+3. Connect this repository and select the `main` branch.
+4. Review the resources defined in `render.yaml`.
+5. Supply unique, strong values for the admin, analyst, and viewer passwords.
+6. Add a valid model-provider API key only if you want live LLM reasoning. The app can run in clearly labelled deterministic fallback mode without one.
+7. Deploy the Blueprint and wait for both the API and frontend services to finish building.
+8. Open the frontend URL shown in the Render Dashboard. The API health endpoint is `/api/v1/health`, and interactive API docs are available at `/docs` on the API service.
+
+**The deployment URL is assigned by the hosting provider.** Do not assume a deployment is live until the Render Dashboard reports both services as deployed and the health endpoint responds successfully.
+
+### Hosting notes
+
+Free hosting plans may sleep when idle, have limited resources, and impose database or filesystem retention limits. Local uploads and vector indexes may not persist on ephemeral filesystems. Check the hosting provider's current plan limits before using the application for anything beyond a demonstration. Do not upload real company logs, personal data, or sensitive security documents to a public demo.
+
+---
+
+## Run locally on Windows
+
+### Requirements
+
+- Python 3.11 or newer
+- Node.js 20 or newer
+- Git
+
+### 1. Clone the repository
+
 ```powershell
-cd sentinelai-2.0
+git clone https://github.com/Harsh995520/SentinelAI-2.0.git
+cd SentinelAI-2.0
+```
+
+### 2. Run the setup script
+
+```powershell
 .\scripts\setup-windows.ps1
 ```
 
-### 2. Configure environment (optional LLM key)
-Copy `.env.example` to `.env` (done automatically by setup script). To enable live LLM reasoning with OpenRouter:
-```env
-LLM_PROVIDER=openrouter
-LLM_API_KEY=your_openrouter_api_key_here
-LLM_BASE_URL=https://openrouter.ai/api/v1
-LLM_MODEL=openai/gpt-4o-mini
-```
-> Leave `LLM_API_KEY` empty to run safely in **Deterministic Fallback** mode — every feature remains functional and fallback status is transparently labelled in the UI.
+### 3. Configure environment
 
-### 3. Run backend & frontend (two terminals)
-Terminal 1 (FastAPI on `http://127.0.0.1:8000`, Swagger docs at `/docs`):
+The setup script creates a local `.env` from `.env.example`. Keep secrets in this local file only; never commit it.
+
+To enable LLM-powered steps, configure the provider name, API key, base URL, and a model identifier that is enabled for your account:
+
+```env
+LLM_PROVIDER=your_provider
+LLM_API_KEY=your_private_api_key
+LLM_BASE_URL=https://your-provider.example/v1
+LLM_MODEL=your-available-model
+```
+
+The application uses an OpenAI-compatible chat-completions interface. Provider URL and model identifiers must match the provider's current documentation. Leave the key empty to use the explicitly labelled deterministic fallback mode.
+
+### 4. Start the backend
+
+In PowerShell terminal 1:
+
 ```powershell
 .\scripts\run-backend.ps1
 ```
 
-Terminal 2 (React + Vite on `http://localhost:5173`):
+The API is served at `http://127.0.0.1:8000` and its interactive documentation at `http://127.0.0.1:8000/docs`.
+
+### 5. Start the frontend
+
+In PowerShell terminal 2:
+
 ```powershell
 .\scripts\run-frontend.ps1
 ```
 
-### Default Seeded Accounts (Development)
-| Role | Email | Password |
-| :--- | :--- | :--- |
-| Admin | `admin@sentinelai.local` | `Admin@Sentinel2026!` |
-| Analyst | `analyst@sentinelai.local` | `Analyst@Sentinel2026!` |
-| Viewer | `viewer@sentinelai.local` | `Viewer@Sentinel2026!` |
-
-> Change these credentials and `SECRET_KEY` before deploying to production!
+Open `http://localhost:5173`.
 
 ---
 
-## Running Automated Tests
+## Demo data
 
-**Backend (pytest — uses mocked LLM calls, no API key required):**
+The repository includes sample event files and security playbooks:
+
+- `backend/data/sample_events.csv`
+- `backend/data/sample_events.json`
+- `backend/data/playbooks/`
+
+Use the sample data to explore event ingestion, detection, incident investigation, and RAG retrieval. Demo user credentials should be set through environment variables and changed before exposing an instance publicly.
+
+## Run tests
+
+### Backend
+
 ```powershell
 cd backend
 .\.venv\Scripts\pytest.exe -v
 ```
 
-**Frontend (Vitest + React Testing Library):**
+### Frontend
+
 ```powershell
 cd frontend
 npm test
 npm run build
 ```
 
----
-
-## Docker Deployment (PostgreSQL + Backend + Nginx Frontend)
-```powershell
-copy .env.example .env
-docker compose up --build
-```
-- Frontend UI: `http://localhost:8080`
-- Backend API: `http://localhost:8000/docs`
+Automated tests should run without a real hosted-model API key; external model calls should be mocked in tests.
 
 ---
 
-## API Overview (`/api/v1`)
-- `POST /auth/login`, `POST /auth/register`, `GET /auth/me`
-- `GET /events`, `POST /events/ingest`, `POST /events/upload`, `POST /events/detect`
-- `GET /incidents`, `POST /incidents`, `GET /incidents/{id}`, `PATCH /incidents/{id}/status`
-- `POST /incidents/{id}/investigate`, `GET /incidents/{id}/investigations`
-- `GET /agents/executions`, `GET /agents/sessions`
-- `GET /knowledge/documents`, `POST /knowledge/upload`, `DELETE /knowledge/documents/{id}`, `POST /knowledge/search`
-- `GET /mitre/tactics`, `GET /mitre/techniques`, `GET /mitre/techniques/{id}`
-- `GET /responses`, `POST /responses/{id}/decision`
-- `GET /audit`
-- `GET /analytics/overview`
-- `GET /settings/llm`, `POST /settings/llm/test`, `GET /settings/rules`, `PATCH /settings/rules/{id}`
-- `GET /health`
-- `WS /ws`
+## API overview
 
-See [ARCHITECTURE.md](./ARCHITECTURE.md) for the full system architecture diagram.
+The backend exposes versioned REST endpoints under `/api/v1`, including:
 
-## Sample Datasets
-- `backend/data/sample_events.csv` — Brute force, failed-then-success, reverse shell, and privilege escalation
-- `backend/data/sample_events.json` — Password spraying and certutil LOLBin download
-- `backend/data/playbooks/*.md` — 5 enterprise SOC playbooks pre-indexed into RAG on first startup
+- Authentication and current-user endpoints
+- Event ingestion, upload, detection, and search
+- Incident listing, details, status, and investigation
+- Agent execution and investigation session history
+- Knowledge document upload, search, and management
+- MITRE ATT&CK tactics and techniques
+- Response recommendations and approval decisions
+- Analytics, audit logs, and LLM configuration checks
+- System health
 
+WebSocket updates are available at `/ws`. See the interactive API documentation at `/docs` when the backend is running.
 
-## Deploy on Render
+## Architecture
 
-A Render Blueprint is included at the repository root as `render.yaml`. It provisions:
-- A Python FastAPI API service.
-- A static React frontend configured to call the API service.
-- A PostgreSQL database.
-- CORS configuration for the deployed frontend.
-- A client-side route rewrite for React Router.
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for the system architecture and component relationships.
 
-### Deployment Live site:- https://sentinelai-2-web.onrender.com?utm_source=chatgpt.com
-### Free-tier limitations
+## Repository
 
-Render's free web services spin down after 15 minutes without traffic. Free Render Postgres databases expire 30 days after creation and are deleted after an additional 14-day grace period if not upgraded. Free web-service filesystems are ephemeral, so uploaded knowledge files and local vector-store files are not durable across restarts/redeploys. Use a paid database and persistent storage (or external object storage) for ongoing use. Do not use the free configuration for production or sensitive data.
+[Source code — Harsh995520/SentinelAI-2.0](https://github.com/Harsh995520/SentinelAI-2.0)
 
-Never commit `.env`, API keys, or real credentials. Add secrets in the Render Dashboard only.
+## Security notice
+
+- Never commit `.env`, API keys, access tokens, or real credentials.
+- Set unique strong passwords and a new secret key for every hosted environment.
+- Restrict access before exposing a demo publicly.
+- Use synthetic or sanitized logs only.
+- Human approval is required for proposed response actions.
+- This project is provided for learning, demonstration, and evaluation; review the implementation and hosting configuration before any operational use.

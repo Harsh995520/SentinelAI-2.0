@@ -1,0 +1,6 @@
+# Optional heavy ML dependencies for production / higher-RAM machines
+# Install only if you want local Sentence Transformers + FAISS vector storage
+# instead of the lightweight built-in TF-IDF cosine store.
+sentence-transformers>=3.3.0
+faiss-cpu>=1.9.0
+psycopg[binary]>=3.2.0
